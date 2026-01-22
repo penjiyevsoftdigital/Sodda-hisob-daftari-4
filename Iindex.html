@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d6efd">
+<title>Hisob daftari</title>
+
+
+<style>
+/* 🔔 TOAST XABAR */
+.toast{
+  position:fixed;
+  bottom:-60px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#323232;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:10px;
+  font-size:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+  opacity:0;
+  transition:.4s ease;
+  z-index:20000;
+}
+
+.toast.show{
+  bottom:25px;
+  opacity:1;
+}
+
+
+hr{
+  border: none;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #000, transparent);
+  margin: 12px 0;
+  opacity: 0.4;
+}
+
+
+
+
+.menu-cell{
+ position:relative;
+}
+
+.dots{
+ cursor:pointer;
+ font-size:12px;
+ user-select:none;
+}
+
+.row-menu{
+ position:absolute;
+ right:0;
+ top:26px;
+ background:#fff;
+ border-radius:10px;
+ box-shadow:0 6px 20px rgba(0,0,0,.25);
+ display:none;
+ z-index:100;
+ min-width:120px;
+ overflow:hidden;
+}
+
+.row-menu div{
+ padding:10px;
+ cursor:pointer;
+}
+
+.row-menu div:hover{
+ background:#f1f1f1;
+}
+
+@keyframes shake {
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-6px)}
+  100%{transform:translateX(0)}
+}
+.shake{
+  animation:shake .35s;
+  border:2px solid #e53935 !important;
+}
+
+:root{
+ --bg:#e8f5e9;
+ --card:#fff;
+ --plus:#2196f3;
+ --minus:#e53935;
+ --shadow:0 10px 25px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box;font-family: "Roboto", Arial, sans-serif;}
+body{margin:0;background:var(--bg);padding:10px}
+
+header{
+ display:flex;justify-content:space-between;align-items:center
+}
+h1{opacity:.25;font-size:24px;margin:10px}
+
+button{
+ border:none;
+ padding:10px 16px;
+ border-radius:6px;
+ box-shadow:var(--shadow);
+ font-size:12px;
+ cursor:pointer
+}
+.plus{background:var(--plus);color:#fff}
+.minus{background:var(--minus);color:#fff}
+.green{background:#4caf50;color:#fff}
+
+.header-line {
+  position: absolute;   /* ekranning eng ustida joylashadi */
+  top: 0;               /* yuqoridan 0 */
+  left: 0;              /* chapdan 0 */
+  width: 100%;          /* butun ekran bo‘ylab */
+  height: 30px;         /* qalinligi 20px */
+  background: #000;     /* qora rang */
+  z-index: 15000;       /* boshqa elementlardan ustida bo‘lsin */
+}
+
+.table-box{
+ background:var(--card);
+ border-radius:8px;
+ box-shadow:var(--shadow);
+ overflow-x:auto
+}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:center}
+th{background:#f1f1f1}
+
+tr.plusRow{background:#90CAF9}
+tr.minusRow{background:#EF9A9A}
+
+.controls{
+ display:flex;gap:8px;justify-content:center;
+ margin:12px 0;flex-wrap:wrap
+}
+
+.table-box th {
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  border-left: 1px solid #000;
+  border-right: 1px solid #000;
+  padding: 2px;
+  text-align: center;
+}
+
+
+.table-box th:first-child {
+  border-left: 2px solid #000;
+}
+
+.table-box th:last-child {
+  border-right: 2px solid #000;
+}
+
+
+.table-box table {
+  border-collapse: collapse;
+}
+
+.table-box th:nth-child(1),
+.table-box td:nth-child(1){
+  width: 10%;      /* Nomer */
+  font-size: 14px;
+}
+
+.table-box th:nth-child(2),
+.table-box td:nth-child(2){
+  width: 20%;      /* Pul miqdori */
+  font-size: 14px;
+}
+
+.table-box th:nth-child(3),
+.table-box td:nth-child(3){
+  width: 40%;      /* Sababi – eng keng */
+  font-size: 14px;
+}
+
+.table-box th:nth-child(4),
+.table-box td:nth-child(4){
+  width: 25%;      /* Sana va vaqt */
+  font-size: 14px;
+}
+
+.table-box th:nth-child(5),
+.table-box td:nth-child(5){
+  width: 5%;       /* ⋮ menu */
+  font-size: 14px;
+}
+
+.table-box tbody td{
+  text-align: center;
+}
+
+.table-box tbody td:nth-child(2){
+  text-align: right;
+}
+
+.table-box tbody td:nth-child(3){
+  text-align: center;
+}
+
+.total{
+ font-size:18px;
+ font-weight:bold;
+ text-align:right;
+ margin-top:10px
+}
+
+.menu{
+ font-size:20px;cursor:pointer
+}
+.side{
+ position:fixed;top:0;right:-270px;
+ width:260px;height:100%;
+ background:#fff;
+ box-shadow:-5px 0 15px rgba(0,0,0,.3);
+ padding:15px;transition:.3s
+}
+.side.active{right:0}
+
+input,select{
+ width:100%;padding:6px;margin:4px 0
+}
+.small{font-size:12px;color:#555}
+
+.lock{
+  position:fixed;
+  inset:0;
+
+  background:rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+/* 🔐 DELETE / TASDIQLASH OYNASI */
+.confirm-lock{
+  position:fixed;
+  inset:0;
+  background:transparent;   /* fon ta’sir qilmaydi */
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10000;
+
+  backdrop-filter:none;
+}
+
+.lock-box{
+ background:#ffffff;
+ padding:22px;
+ border-radius:18px;
+ width:280px;
+
+ box-shadow:0 15px 40px rgba(0,0,0,.5);
+ text-align:center;
+}
+
+/* ⚙ MENU ICHIDAGI TUGMALAR SOYASINI PASAYTIRISH */
+.side button{
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important;
+}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<div class="lock" id="lock">
+  <div class="lock-box">
+    <h3>️🔒</h3>
+
+    <form onsubmit="unlock(); return false;">
+      <input type="password" id="pass" placeholder="Parol">
+      <button class="green" type="submit">Kirish</button>
+    </form>
+
+  </div>
+</div>
+
+<div class="header-line"></div>
+<p></p>
+
+<header>
+ <button class="green" onclick="save()">💾</button>
+ <h1>Hisob daftari</h1>
+ <div class="menu" onclick="menu()">☰</div>
+</header>
+
+
+
+<div class="table-box">
+<table>
+<thead>
+<tr>
+ <th>№</th>
+ <th>Pul<br>miqdori</th>
+ <th>Sababi</th>
+ <th>Sanasi va<br>vaqti</th>
+ <th>⋮</th>
+</tr>
+</thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+
+<div class="total">Jami: <span id="sum">0</span></div>
+
+<div class="controls">
+ <button class="plus" onclick="addRow(1)">HISOB+</button>
+<button class="minus" onclick="addRow(-1)">HISOB-</button>
+</div>
+
+
+<div class="confirm-lock" id="confirmBox" style="display:none">
+  <div class="lock-box">
+    <h3 id="confirmText">Tasdiqlaysizmi?</h3>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:15px">
+      <button onclick="closeConfirm()">Bekor</button>
+      <button class="green" onclick="confirmOk()">Ha</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="side" id="side" onclick="event.stopPropagation()">
+ <h3>⚙ Sozlamalar</h3>
+ <hr>
+<label class="section-label">Amallar</label>
+
+<div style="display:flex;gap:6px;margin:6px 0">
+  <button style="flex:1" onclick="undo()">↶ Orqaga</button>
+  <button style="flex:1" onclick="redo()">↷ Oldinga</button>
+</div>
+<br>
+<div style="display:flex;gap:6px;margin:6px 0">
+  <button style="flex:1" onclick="confirmExport()">PDF eksporti</button>
+</div>
+<hr>
+ <label>Pul birligi</label>
+ <select onchange="cur=this.value; localStorage.cur=cur; draw()">
+  <option value="tmt">tmt</option>
+  <option value="so'm">so'm</option>
+  <option value="tl">tl</option>
+  <option value="doll">doll</option>
+</select>
+<hr>
+ <label>Yangi parol</label>
+ <input id="newpass" type="password" placeholder="Yangi parol">
+ <button onclick="confirmSetPass()">Saqlash</button>
+
+ <hr>
+ <h3>📊 Statistika</h3>
+ <div id="stat" class="small"></div>
+
+ <hr>
+ <h3>Biz haqimizda</h3>
+ <p class="small">Dostonbek Penjiyev tomonidan tayyorlandi<br><a href="mailto:penjiyevsoftdigital@gmail.com">
+  penjiyevsoftdigital@gmail.com
+</a></p>
+</div>
+
+
+
+<script>
+  
+  
+  
+  let confirmAction = null;
+  
+  
+  function confirmExport(){
+  showConfirm(
+    "Ma’lumotlarni PDF qilib eksport qilinsinmi?",
+    () => {
+      exportData();
+    }
+  );
+}
+
+function showConfirm(text, action){
+  document.getElementById("confirmText").innerText = text;
+  document.getElementById("confirmBox").style.display = "flex";
+  confirmAction = action;
+}
+
+function closeConfirm(){
+  document.getElementById("confirmBox").style.display = "none";
+  confirmAction = null;
+}
+
+function confirmOk(){
+  if(confirmAction) confirmAction();
+  closeConfirm();
+}
+  
+const tb = document.getElementById("tb");
+const sum = document.getElementById("sum");
+const stat = document.getElementById("stat");
+const side = document.getElementById("side");
+  
+let data=JSON.parse(localStorage.hisob||"[]");
+let hist=[],fut=[];
+let cur = localStorage.cur || "TMT";
+let pass = localStorage.pass || ""; // agar bo‘sh bo‘lsa — parol yo‘q
+let editing = false;
+
+function unlock(){
+  if(!pass){
+    document.getElementById("lock").style.display = "none";
+    return;
+  }
+
+  const input = document.getElementById("pass");
+  const box = document.querySelector(".lock-box");
+
+  if(input.value.trim() === pass.trim()){
+    document.getElementById("lock").style.display = "none";
+  } else {
+  box.classList.add("shake");
+
+  showToast("❌ Parol noto‘g‘ri", 2000); // 👈 QO‘SHILDI
+
+  input.value = "";
+  input.focus();
+  setTimeout(()=>box.classList.remove("shake"),400);
+}
+}
+
+function menu(){
+  side.classList.toggle("active");
+}
+
+function format(html=true){
+ let d=new Date();
+ return html
+ ? d.toLocaleDateString("uz-UZ")+"<br>"+d.toLocaleTimeString()
+ : d.toLocaleDateString("uz-UZ")+" "+d.toLocaleTimeString();
+}
+
+function toggleRowMenu(e, i){
+  e.stopPropagation();
+
+  document.querySelectorAll(".row-menu").forEach(m => m.style.display="none");
+
+  const menu = document.getElementById("menu_"+i);
+  menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+document.addEventListener("click", ()=>{
+  document.querySelectorAll(".row-menu").forEach(m => m.style.display="none");
+});
+
+function formatInputMoney(val){
+  val = val.replace(/'/g,"");
+
+  // faqat raqam va bitta nuqta
+  val = val.replace(/[^0-9.]/g,"");
+
+  // agar bir nechta nuqta bo‘lsa — bittasini qoldir
+  const parts = val.split(".");
+  if(parts.length > 2){
+    val = parts[0] + "." + parts.slice(1).join("");
+  }
+
+  return val;
+}
+
+const currencySelect = document.querySelector("select");
+currencySelect.value = cur;
+
+function draw(){
+  editing = false; 
+  tb.innerHTML="";
+  let s = 0;
+
+  data.forEach((r,i)=>{
+    s += r.a;
+
+    tb.innerHTML += `
+      <tr class="${r.a>=0?'plusRow':'minusRow'}">
+        <td>${i+1}</td>
+        <td>
+          ${r.a < 0 ? "-" : ""}${formatMoney(Math.abs(r.a))} ${cur}
+        </td>
+        <td>${r.r}</td>
+        <td>${r.d}</td>
+        <td class="menu-cell">
+          <span class="dots" onclick="toggleRowMenu(event, ${i})">⋮</span>
+          <div class="row-menu" id="menu_${i}">
+            <div onclick="editRow(${i})">✏ Tahrirlash</div>
+            <div onclick="del(${i})">🗑 O‘chirish</div>
+          </div>
+        </td>
+      </tr>`;
+  });
+
+  sum.style.color = s < 0 ? "#e53935" : "#2e7d32";
+sum.innerText = formatMoney(s) + " " + cur;
+
+  stat.innerHTML =
+    "Yozuvlar: " + data.length +
+    "<br>Daromad: " +
+    formatMoney(data.filter(x=>x.a>0).reduce((a,b)=>a+b.a,0)) + " " + cur +
+    "<br>Xarajat: " +
+    formatMoney(Math.abs(data.filter(x=>x.a<0).reduce((a,b)=>a+b.a,0))) + " " + cur;
+}
+
+function addRow(sign){
+  if(editing) return;
+  editing = true;
+  const idx = data.length;
+
+  const tr = document.createElement("tr");
+  tr.className = sign > 0 ? "plusRow" : "minusRow";
+
+  tr.innerHTML = `
+    <td>${idx + 1}</td>
+
+    <td>
+      <input id="money_${idx}"
+  type="text"
+  inputmode="decimal"
+  placeholder="Pul"
+  oninput="this.value = formatInputMoney(this.value)"
+  style="width:90%">
+    </td>
+
+    <td>
+      <input id="reason_${idx}"
+        type="text"
+        inputmode="text"
+        placeholder="Sabab"
+        style="width:95%">
+    </td>
+
+    <td>${format()}</td>
+
+    <td>
+      <button onclick="saveRow(${sign}, ${idx})">✔</button>
+    </td>
+  `;
+  tb.appendChild(tr);
+
+  setTimeout(()=>{
+    document.getElementById(`money_${idx}`).focus();
+  },100);
+}
+
+function saveRow(sign, idx){
+  const money = document
+  .getElementById(`money_${idx}`)
+  .value
+  .replace(/'/g,"");
+  const reason = document.getElementById(`reason_${idx}`).value;
+
+  if(!money){
+    alert("Pul kiriting");
+    return;
+  }
+
+  hist.push(JSON.stringify(data));
+  fut=[];
+
+  data.push({
+    a: sign * Math.abs(Number(money)),
+    r: reason || "",
+    d: format()
+  });
+
+  draw();
+  save();
+  editing = false;
+}
+
+
+function del(i){
+  showConfirm(
+    "Bu yozuvni o‘chirmoqchimisiz?",
+    () => {
+      hist.push(JSON.stringify(data));
+      fut = [];
+      data.splice(i,1);
+      draw();
+      save();
+    }
+  );
+}
+
+function editRow(i){
+  if(editing) return;
+  editing = true;
+  const r = data[i];
+  const sign = r.a >= 0 ? 1 : -1;
+
+  tb.children[i].innerHTML = `
+    <td>${i+1}</td>
+
+    <td>
+      <input id="editMoney"
+        type="text"
+        inputmode="decimal"
+        value="${Math.abs(r.a)}"
+        oninput="this.value = formatInputMoney(this.value)"
+        style="width:90%">
+    </td>
+
+    <td>
+      <input id="editReason"
+        type="text"
+        inputmode="text"
+        value="${r.r}"
+        style="width:95%">
+    </td>
+
+    <td>${r.d}</td>
+
+    <td>
+      <button onclick="saveEdit(${i}, ${sign})">✔</button>
+    </td>
+  `;
+
+  setTimeout(()=>{
+    document.getElementById("editMoney").focus();
+  },100);
+}
+
+
+function saveEdit(i, sign){
+  const money = document
+  .getElementById("editMoney")
+  .value
+  .replace(/'/g,"");
+
+  const r = document.getElementById("editReason").value;
+
+  if(!money){
+    alert("Pul kiriting");
+    return;
+  }
+
+  hist.push(JSON.stringify(data));
+  fut = [];
+
+  data[i].a = sign * Math.abs(Number(money));
+  data[i].r = r;
+
+  draw();
+  save();
+  editing = false;
+}
+
+
+function undo(){
+ if(hist.length){
+  fut.push(JSON.stringify(data));
+  data=JSON.parse(hist.pop());
+  draw(); save();
+ }
+}
+function redo(){
+ if(fut.length){
+  hist.push(JSON.stringify(data));
+  data=JSON.parse(fut.pop());
+  draw(); save();
+ }
+}
+
+function save(){localStorage.hisob=JSON.stringify(data)}
+
+function exportData() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF("p", "mm", "a4");
+
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const startX = 10;
+
+  // Sarlavha
+  pdf.setFontSize(16);
+  pdf.text("Hisob daftari", pageWidth / 2, 15, { align: "center" });
+
+  let y = 25;
+  pdf.setFontSize(12);
+
+  // --- Yozuvlar: Nomer | Pul | Sana / Vaqt | Sababi ---
+  data.forEach((r, i) => {
+    if (y > 280) { // sahifa oxiri
+      pdf.addPage();
+      y = 20;
+    }
+
+    const sign = r.a >= 0 ? "" : "-";
+    const line = `${i + 1} | ${sign}${formatMoney(Math.abs(r.a))} ${cur} | ${r.d.replace(/<br>/g, " ")} | ${r.r || "-"}`;
+    pdf.text(line, startX, y);
+    y += 8; // keyingi yozuvga bo‘sh joy
+  });
+
+  y += 5;
+  pdf.setFontSize(12);
+
+  // --- Jami ---
+  pdf.text("Jami: " + sum.innerText, startX, y);
+  y += 8;
+
+  // --- Statistika ---
+  const totalCount = data.length;
+  const income = data.filter(x => x.a > 0).reduce((a,b)=>a+b.a,0);
+  const expense = Math.abs(data.filter(x => x.a < 0).reduce((a,b)=>a+b.a,0));
+
+  pdf.text(`Yozuvlar: ${totalCount}`, startX, y);
+  y += 6;
+  pdf.text(`Daromad: ${formatMoney(income)} ${cur}`, startX, y);
+  y += 6;
+  pdf.text(`Xarajat: ${formatMoney(expense)} ${cur}`, startX, y);
+
+  pdf.save("hisob_daftari.pdf");
+}
+
+function confirmSetPass(){
+  const input = document.getElementById("newpass");
+  const np = input.value.trim();
+
+  showConfirm(
+    np ? "Yangi parolni saqlaysizmi?" : "Parol olib tashlansinmi?",
+    () => {
+
+      if(np){
+        localStorage.pass = np;
+        pass = np;
+        side.classList.remove("active");
+        showLock();
+        showToast("🔐 Parol o‘rnatildi", 2000);
+      } else {
+  localStorage.removeItem("pass");
+  pass = "";
+  document.getElementById("lock").style.display = "none";
+
+  showToast("🔓 Parol o‘chirildi", 2000); // 👈 PASTDAN XABAR
+}
+
+      input.value = "";
+    }
+  );
+}
+
+document.addEventListener("click", function(e){
+  const menuBox = document.getElementById("side");
+  const menuBtn = document.querySelector(".menu");
+
+  if(
+    menuBox.classList.contains("active") &&
+    !menuBox.contains(e.target) &&
+    !menuBtn.contains(e.target)
+  ){
+    menuBox.classList.remove("active");
+  }
+});
+
+function formatMoney(x){
+  let [a,b] = x.toString().split(".");
+  a = a.replace(/\B(?=(\d{3})+(?!\d))/g,"'");
+  return b ? a+"."+b : a;
+}
+
+function showLock(){
+  // agar parol o‘rnatilmagan bo‘lsa — lock chiqmaydi
+  if(!pass){
+    document.getElementById("lock").style.display = "none";
+    return;
+  }
+
+  const lock = document.getElementById("lock");
+  const input = document.getElementById("pass");
+
+  lock.style.display = "flex";
+
+  setTimeout(() => {
+    input.focus();
+  }, 300);
+}
+
+window.addEventListener("load", () => {
+  draw();
+  showLock();
+});
+
+function showToast(text, time = 2000){
+  const toast = document.getElementById("toast");
+  toast.innerText = text;
+  toast.classList.add("show");
+
+  setTimeout(()=>{
+    toast.classList.remove("show");
+  }, time);
+}
+</script>
+<div id="toast" class="toast"></div>
+</body>
+</html>
